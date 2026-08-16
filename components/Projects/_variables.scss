@@ -1,0 +1,17 @@
+$filter: (
+  'bebebe': brightness(0) saturate(100%) invert(78%) sepia(16%) saturate(520%)
+    hue-rotate(338deg) brightness(94%) contrast(88%),
+  'c77777': brightness(0) saturate(100%) invert(54%) sepia(10%) saturate(1575%)
+    hue-rotate(311deg) brightness(96%) contrast(101%),
+  'c74848': brightness(0) saturate(100%) invert(31%) sepia(98%) saturate(871%)
+    hue-rotate(325deg) brightness(92%) contrast(85%),
+  'e4e3e3': brightness(0) saturate(100%) invert(88%) sepia(24%) saturate(420%)
+    hue-rotate(338deg) brightness(102%) contrast(94%),
+);
+$header-bg: linear-gradient(
+  180deg,
+  rgb(28 22 18 / 96%) 0%,
+  rgb(20 16 14 / 98%) 55%,
+  rgb(14 12 11 / 100%) 100%
+);
+$accent-color: #ffab6e;
