@@ -10,6 +10,6 @@ overrides:
 #   pnpm approve-builds sharp unrs-resolver
 # See https://pnpm.io/settings
 allowBuilds:
-  '@tsparticles/engine': true
+  '@parcel/watcher': true
   sharp: true
   unrs-resolver: true
