@@ -1,40 +1,82 @@
-import appData from "@/appData.ts";
 import { useEffect, useState } from "react";
+import type { GitHubStats } from "@/libs/githubStats.types";
 
-const fetchGitHubStats = async () => {
-  try {
-    const [mergedPRsResponse, totalCommitsResponse] = await Promise.all([
-      fetch(appData.githubSearchURLs.mergedPRs),
-      fetch(appData.githubSearchURLs.totalCommits),
-    ]);
+const STORAGE_KEY = "portfolio-github-stats";
 
-    if (!mergedPRsResponse.ok || !totalCommitsResponse.ok) {
-      throw new Error("Failed to fetch GitHub stats");
-    }
-
-    const mergedPRsData = await mergedPRsResponse.json();
-    const totalCommitsData = await totalCommitsResponse.json();
-
-    return {
-      mergedPRs: mergedPRsData.total_count,
-      totalCommits: totalCommitsData.total_count,
-    };
-  } catch (error) {
-    console.error("Error fetching GitHub stats:", error);
-    return { mergedPRs: 0, totalCommits: 0 };
-  }
+type CachedGitHubStats = GitHubStats & {
+  fetchedAt: string;
 };
 
+const EMPTY_STATS: GitHubStats = {
+  mergedPRs: 0,
+  totalCommits: 0,
+};
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function readLocalCache(): CachedGitHubStats | null {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as CachedGitHubStats;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalCache(stats: GitHubStats) {
+  if (typeof window === "undefined") return;
+
+  const payload: CachedGitHubStats = {
+    ...stats,
+    fetchedAt: todayKey(),
+  };
+
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+}
+
+async function fetchGitHubStats(): Promise<GitHubStats> {
+  const response = await fetch("/api/github-stats");
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch GitHub stats");
+  }
+
+  return response.json();
+}
+
 const useGitHubStats = () => {
-  const [gitHubStats, setGitHubStats] = useState({
-    mergedPRs: 0,
-    totalCommits: 0,
-  });
+  const [gitHubStats, setGitHubStats] = useState<GitHubStats>(EMPTY_STATS);
 
   useEffect(() => {
+    const localCache = readLocalCache();
+    if (localCache?.fetchedAt === todayKey()) {
+      setGitHubStats({
+        mergedPRs: localCache.mergedPRs,
+        totalCommits: localCache.totalCommits,
+      });
+      return;
+    }
+
     fetchGitHubStats()
-      .then((stats) => setGitHubStats(stats))
-      .catch((error) => console.error("Error fetching GitHub stats:", error));
+      .then((stats) => {
+        setGitHubStats(stats);
+        writeLocalCache(stats);
+      })
+      .catch((error) => {
+        console.error("Error fetching GitHub stats:", error);
+
+        if (localCache) {
+          setGitHubStats({
+            mergedPRs: localCache.mergedPRs,
+            totalCommits: localCache.totalCommits,
+          });
+        }
+      });
   }, []);
 
   return gitHubStats;

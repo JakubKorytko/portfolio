@@ -21,6 +21,9 @@
 # misc
 .DS_Store
 *.pem
+.data/
+Trace-*.json
+Trace-*.json.gz
 
 # debug
 npm-debug.log*
