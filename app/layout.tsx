@@ -2,6 +2,7 @@ import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Background from "@/components/Background";
 import appData from "@/appData.ts";
+import AppProviders from "@/components/AppProviders";
 
 const font = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
@@ -35,7 +36,9 @@ export default function RootLayout({
       </head>
       <body className={`${font.className} ${font.variable} antialiased`}>
         <Background />
-        {children}
+        <div className="relative z-10 w-full">
+          <AppProviders>{children}</AppProviders>
+        </div>
       </body>
     </html>
   );
