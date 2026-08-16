@@ -3,14 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import appData from "@/appData.ts";
-import { Fragment } from "react";
+import { Fragment, type Ref } from "react";
 import useBreakpoint from "@/libs/useBreakpoint.ts";
-import type { Ref } from "react";
+import { useLocale } from "@/i18n/LocaleProvider";
 
 export default function AboutMe({ ref }: { ref?: Ref<HTMLDivElement> }) {
   const currentBreakpoint = useBreakpoint();
+  const { t } = useLocale();
 
-  const transformedText = appData.aboutMe.map((text, mainIndex) => {
+  const transformedText = t.aboutMe.map((text, mainIndex) => {
     const newText = text.split("**").map((part, index) =>
       index % 2 === 1 ? (
         <span key={`${part}-${index}`} className="text-[var(--primary)]">
@@ -25,7 +26,7 @@ export default function AboutMe({ ref }: { ref?: Ref<HTMLDivElement> }) {
 
     return (
       <Fragment key={`divider-${mainIndex}`}>
-        <div className="h-1 w-full my-4 mx-0" />
+        <div className="mx-0 my-4 h-1 w-full" />
         {newText}
       </Fragment>
     );
@@ -52,18 +53,18 @@ export default function AboutMe({ ref }: { ref?: Ref<HTMLDivElement> }) {
   ));
 
   return (
-    <div className="flex flex-col items-center gap-4 max-w-4xl text-2xl text-white">
+    <div className="flex max-w-4xl flex-col items-center gap-4 text-2xl text-white">
       <div
-        className="text-white relative bg-[var(--bg-black-400)] rounded-4xl leading-10 origin-left scale-x-0"
+        className="relative origin-left scale-x-0 rounded-4xl border border-[var(--surface-border)] bg-[var(--bg-black-400)] leading-10 text-white shadow-[inset_0_1px_0_rgb(255_171_110_/_8%)]"
         ref={ref}
       >
-        <div className="py-8 px-16">
-          <div className="text-content opacity-0 ">{transformedText}</div>
-          <div className="absolute top-0 left-0 h-3/4 w-1/2 border-l-2 border-t-2 rounded-tl-xl pointer-events-none" />
-          <div className="absolute bottom-0 right-0 h-3/4 w-1/4 border-r-2 border-b-2 rounded-br-xl pointer-events-none"></div>
+        <div className="px-16 py-8">
+          <div className="text-content opacity-0">{transformedText}</div>
+          <div className="pointer-events-none absolute top-0 left-0 h-3/4 w-1/2 rounded-tl-xl border-t-2 border-l-2" />
+          <div className="pointer-events-none absolute right-0 bottom-0 h-3/4 w-1/4 rounded-br-xl border-r-2 border-b-2" />
         </div>
       </div>
-      <div className="flex gap-8 xl:gap-4 flex-row items-center justify-center xl:justify-end w-full xl:pt-0 pt-4 xl:pr-4 opacity-0 icons">
+      <div className="icons flex w-full flex-row items-center justify-center gap-8 pt-4 opacity-0 xl:justify-end xl:gap-4 xl:pt-0 xl:pr-4">
         {icons}
       </div>
     </div>

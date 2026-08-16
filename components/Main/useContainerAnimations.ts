@@ -98,11 +98,14 @@ const useContainerAnimations = (
       })
       .set(photoRefs.current.image, {
         visibility: "visible",
-        filter: "blur(20px)",
+        opacity: 0,
+        scale: 1.03,
       })
       .to(photoRefs.current.image, {
-        filter: "blur(0px)",
-        duration: 0.3,
+        opacity: 1,
+        scale: 1,
+        duration: 0.35,
+        ease: "power2.out",
       });
   }, []);
 

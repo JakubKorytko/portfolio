@@ -1,6 +1,7 @@
 "use client";
 
 import appData from "@/appData.ts";
+import { useLocale } from "@/i18n/LocaleProvider";
 import type { Ref } from "react";
 
 export default function Stats({
@@ -13,6 +14,7 @@ export default function Stats({
   };
   ref?: Ref<HTMLDivElement>;
 }) {
+  const { t } = useLocale();
   const today = new Date();
 
   const totalDays = Math.floor(
@@ -26,63 +28,60 @@ export default function Stats({
 
   const nonDevDays = totalDays - devDays;
 
-  const { headers } = appData.stats;
-
   return (
     <div
       ref={ref}
-      className="flex xl:flex-row flex-col justify-between gap-18 p-8 bg-[var(--bg-black-400)] rounded-4xl xl:w-auto w-full opacity-0"
+      className="flex w-full flex-col justify-between gap-18 rounded-4xl border border-[var(--surface-border)] bg-[var(--bg-black-400)] p-8 opacity-0 shadow-[inset_0_1px_0_rgb(255_171_110_/_8%)] xl:w-auto xl:flex-row"
     >
       <div className="flex flex-col gap-4">
-        <span className="text-white border-b-1 border-white pb-3">
-          {headers.mergedPRs}
+        <span className="border-b-1 border-white pb-3 text-white">
+          {t.stats.mergedPRs}
         </span>
-        <span className="text-2xl counter" data-value={gitHubStats.mergedPRs}>
+        <span className="counter text-2xl" data-value={gitHubStats.mergedPRs}>
           0
         </span>
       </div>
       <div className="flex flex-col gap-4">
-        <span className="text-white border-b-1 border-white pb-3">
-          {headers.totalCommits}
+        <span className="border-b-1 border-white pb-3 text-white">
+          {t.stats.totalCommits}
         </span>
         <span
-          className="text-2xl counter"
+          className="counter text-2xl"
           data-value={gitHubStats.totalCommits}
         >
           0
         </span>
       </div>
       <div className="flex flex-col gap-4">
-        <span className="text-white border-b-1 border-white pb-3">
-          {headers.commercialExperience}
+        <span className="border-b-1 border-white pb-3 text-white">
+          {t.stats.commercialExperience}
         </span>
         <div className="flex flex-col gap-2">
           <span className="text-2xl">
             <span className="counter" data-value={totalDays}>
               0
             </span>
-            &nbsp;days in the industry
+            &nbsp;{t.stats.daysInIndustry}
           </span>
           <span className="text-2xl">
             <span className="counter" data-value={devDays}>
               0
             </span>
-            &nbsp;days as a developer
+            &nbsp;{t.stats.daysAsDeveloper}
           </span>
-
           <span className="text-2xl">
             <span className="counter" data-value={nonDevDays}>
               0
             </span>
-            &nbsp;days in non-dev IT roles
+            &nbsp;{t.stats.daysNonDev}
           </span>
         </div>
       </div>
       <div className="flex flex-col gap-4">
-        <span className="text-white border-b-1 border-white pb-3">
-          {headers.adoptedCats}
+        <span className="border-b-1 border-white pb-3 text-white">
+          {t.stats.adoptedCats}
         </span>
-        <span className="text-2xl counter" data-value={appData.adoptedCats}>
+        <span className="counter text-2xl" data-value={appData.adoptedCats}>
           0
         </span>
       </div>

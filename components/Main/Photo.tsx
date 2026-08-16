@@ -36,7 +36,7 @@ export default function Photo({ ref }: { ref?: Ref<PhotoRefs> }) {
           width={400}
           ref={image}
           height={400}
-          className={`bg-[var(--bg-black-400)] rounded-4xl border-4 shadow-lg select-none pointer-events-none relative z-10 invisible`}
+          className="pointer-events-none relative z-10 invisible rounded-4xl bg-[var(--bg-black-400)] shadow-lg select-none"
         />
         <PhotoBackground className="absolute top-0 p-1 opacity-60 overflow-hidden w-full h-full" />
       </div>

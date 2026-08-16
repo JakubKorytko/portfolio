@@ -5,12 +5,15 @@
   --foreground: #ffffff;
   --primary: #ffab6e;
   --primary-bold: #d55900;
+  --surface: rgb(20 16 14 / 52%);
+  --surface-border: rgb(255 171 110 / 12%);
 }
 
 @theme inline {
   --primary: var(--primary);
   --primary-bold: var(--primary-bold);
-  --bg-black-400: rgba(0, 0, 0, 0.2);
+  --bg-black-400: var(--surface);
+  --surface-border: var(--surface-border);
 }
 
 section {
@@ -29,10 +32,58 @@ body {
 
 body {
   color: var(--foreground);
-  background-color: #020202;
-  background-image: url('/images/bg.jpg');
-    background-size: cover;
+  background-color: transparent;
   display: flex;
   justify-content: center;
   align-items: center;
+  min-height: 100dvh;
+  position: relative;
+  isolation: isolate;
+}
+
+.locale-transition {
+  width: 100%;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+  will-change: opacity, transform;
+}
+
+.locale-transition[data-locale-phase="leaving"] {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.locale-transition[data-locale-phase="entering"] {
+  opacity: 0;
+  transform: translateY(-6px);
+  animation: locale-enter 180ms ease forwards;
+}
+
+@keyframes locale-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .locale-transition {
+    transition: none;
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
+
+  .locale-transition[data-locale-phase="leaving"],
+  .locale-transition[data-locale-phase="entering"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }

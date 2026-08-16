@@ -52,7 +52,7 @@ export default function PhotoBackground({ className }: { className?: string }) {
 
   return (
     <code className={className}>
-      <pre className="font-mono text-sm p-4 bg-[rgba(0,0,0,0.2)] rounded-4xl text-xl whitespace-pre-wrap h-full">
+      <pre className="h-full rounded-4xl border border-[var(--surface-border)] bg-[var(--bg-black-400)] p-4 font-mono text-xl whitespace-pre-wrap shadow-[inset_0_1px_0_rgb(255_171_110_/_8%)]">
         {contentTags}
       </pre>
     </code>
