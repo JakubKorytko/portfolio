@@ -14,7 +14,6 @@ const useContainerAnimations = (
   const aboutMeContainer = useRef<HTMLDivElement>(null);
   const photoRefs = useRef<PhotoRefs>({
     container: null,
-    image: null,
   });
   const statsContainer = useRef<HTMLDivElement>(null);
 
@@ -62,18 +61,22 @@ const useContainerAnimations = (
   }, []);
 
   useGSAP(() => {
-    if (!photoRefs.current.container || !photoRefs.current.image) return;
+    const container = photoRefs.current.container;
+    if (!container) return;
 
-    const split = new SplitText(photoRefs.current.container, {
+    const split = new SplitText(container, {
       type: "chars",
       reduceWhiteSpace: false,
     });
+
+    const imageEl = container.querySelector("img");
+    if (!imageEl) return;
 
     const photoContainerTimeLine = gsap
       .timeline({
         paused: true,
         scrollTrigger: {
-          trigger: photoRefs.current.container,
+          trigger: container,
           onEnter: () => {
             photoContainerTimeLine.play();
           },
@@ -88,7 +91,7 @@ const useContainerAnimations = (
           },
         },
       })
-      .to(photoRefs.current.container, {
+      .to(container, {
         opacity: 1,
         duration: 0.3,
       })
@@ -96,12 +99,12 @@ const useContainerAnimations = (
         display: "none",
         stagger: 0.005,
       })
-      .set(photoRefs.current.image, {
+      .set(imageEl, {
         visibility: "visible",
         opacity: 0,
         scale: 1.03,
       })
-      .to(photoRefs.current.image, {
+      .to(imageEl, {
         opacity: 1,
         scale: 1,
         duration: 0.35,

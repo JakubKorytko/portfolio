@@ -7,16 +7,13 @@ import type { Ref } from "react";
 
 export type PhotoRefs = {
   container: HTMLDivElement | null;
-  image: HTMLImageElement | null;
 };
 
 export default function Photo({ ref }: { ref?: Ref<PhotoRefs> }) {
   const container = useRef<HTMLDivElement>(null);
-  const image = useRef<HTMLImageElement>(null);
 
   useImperativeHandle(ref, () => ({
     container: container.current,
-    image: image.current,
   }));
 
   return (
@@ -34,7 +31,6 @@ export default function Photo({ ref }: { ref?: Ref<PhotoRefs> }) {
           src={"/images/me.png"}
           alt={"Photo of me"}
           width={400}
-          ref={image}
           height={400}
           className="pointer-events-none relative z-10 invisible rounded-4xl bg-[var(--bg-black-400)] shadow-lg select-none"
         />
