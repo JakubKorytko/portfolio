@@ -1,57 +1,105 @@
-"use client"
+"use client";
 
-import events from "./source";
 import Sonic from "@/public/images/sonic.gif";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import useTimelineAnimations from "./useTimelineAnimations";
+import { useLocale } from "@/i18n/LocaleProvider";
+import type { DescriptionPart, TimelineEventMessage } from "@/i18n/messages";
+import styles from "./Timeline.module.scss";
 
-// Types
-interface TimelineEvent {
-  date: string;
-  description: string;
-}
-
-// Helper functions
 const getYearFromDate = (dateString: string): string => {
   return dateString.split(" ")[1];
 };
 
-const sortEventsByDate = (events: TimelineEvent[], ascending: boolean = true): TimelineEvent[] => {
-  return [...events].sort((a, b) => {
-    const timeA = new Date(a.date).getTime();
-    const timeB = new Date(b.date).getTime();
-    return ascending ? timeA - timeB : timeB - timeA;
-  });
-};
+function DescriptionText({ parts }: { parts: DescriptionPart[] }) {
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.accent ? (
+          <span key={index} className={styles.bubbleAccent}>
+            {part.text}
+          </span>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
 
-// Timeline Event Component for Desktop
+function TimelineBubble({
+  event,
+  className,
+  textClassName,
+}: {
+  event: TimelineEventMessage;
+  className: string;
+  textClassName: string;
+}) {
+  return (
+    <div
+      className={`tl-bubble relative overflow-hidden rounded-xl ${styles.bubble} ${className}`}
+    >
+      {event.image && (
+        <Image
+          src={event.image}
+          alt=""
+          fill
+          className="object-cover opacity-[0.07] mix-blend-luminosity"
+          sizes="16rem"
+          aria-hidden
+        />
+      )}
+      <p className={`relative z-10 ${styles.bubbleText} ${textClassName}`}>
+        <DescriptionText parts={event.description} />
+      </p>
+    </div>
+  );
+}
+
 const DesktopTimelineEvent = ({
   event,
-  index,
-  isEven
+  isEven,
 }: {
-  event: TimelineEvent;
-  index: number;
+  event: TimelineEventMessage;
   isEven: boolean;
 }) => {
-
-  const date = <p className="text-sm text-[#D9D9D9] font-bold">{event.date}</p>
-  const description = <div className="bg-[#D9D9D9] text-black rounded-xl shadow-lg p-4 w-64 max-w-xs "><p className="text-black text-sm mt-2">{event.description}</p></div>
-  const line = <div className="w-1 h-12 bg-[#D9D9D9] line" />
-  const box = <div className={`description flex ${isEven ? "flex-col" : "flex-col-reverse"}`}>
-    {description}
-  </div>
-  const dot = <div className="w-7 h-7 bg-[#D9D9D9] rounded-full z-10" />
+  const date = (
+    <p className={`tl-date date ${styles.date}`}>{event.date}</p>
+  );
+  const description = (
+    <TimelineBubble
+      event={event}
+      className="w-64 max-w-xs p-4"
+      textClassName="mt-2 text-sm leading-relaxed"
+    />
+  );
+  const line = (
+    <div className={`tl-connector line h-12 ${styles.connector}`} />
+  );
+  const box = (
+    <div
+      className={`description flex ${isEven ? "flex-col" : "flex-col-reverse"}`}
+    >
+      {description}
+    </div>
+  );
+  const dot = (
+    <div
+      className={`tl-dot dot relative z-10 h-6 w-6 shrink-0 rounded-full ${styles.dot}`}
+    />
+  );
 
   return (
-    <div className={`relative flex flex-col items-center md:w-1/6`}>
+    <div className="tl-event relative flex flex-col items-center md:w-1/6">
       {isEven && (
         <>
           {date}
           {dot}
         </>
       )}
-      <div className={`flex flex-col items-center`}>
+      <div className="flex flex-col items-center">
         {isEven && line}
         {box}
         {!isEven && line}
@@ -63,124 +111,300 @@ const DesktopTimelineEvent = ({
         </>
       )}
     </div>
-  )
+  );
 };
 
-// Timeline Event Component for Mobile
+const DOT_SIZE = 20;
+
 const MobileTimelineEvent = ({
   event,
-  index
+  isLeft,
+  pullUp,
 }: {
-  event: TimelineEvent;
-  index: number;
-}) => (
-  <div className="relative flex flex-col items-center mb-12 w-full">
-    {/* Event point */}
-    <div className="absolute left-1/2 -translate-x-1/2 w-6 h-6 bg-[#D9D9D9] rounded-full z-10" />
+  event: TimelineEventMessage;
+  isLeft: boolean;
+  pullUp: boolean;
+}) => {
+  const card = (
+    <TimelineBubble
+      event={event}
+      className="w-48 shrink-0 px-3 py-2.5 sm:w-52"
+      textClassName="text-sm leading-snug"
+    />
+  );
 
-    {/* Date */}
-    <p className="text-sm text-[#D9D9D9] font-bold mt-6">{event.date}</p>
+  const date = (
+    <p className={`tl-date mt-2 w-48 text-center sm:w-52 ${styles.date}`}>
+      {event.date}
+    </p>
+  );
 
-    {/* Event box */}
+  const stem = (
+    <span
+      aria-hidden
+      className={`tl-stem min-w-[8px] flex-1 ${styles.connectorHorizontal}`}
+    />
+  );
+
+  const connectorSpacer = (
+    <span aria-hidden className="invisible min-w-[8px] flex-1" />
+  );
+
+  const dot = (
     <div
-      className={`mt-2 bg-[#D9D9D9] text-black rounded-xl shadow-lg p-4 w-[85%] ${index % 2 === 0 ? "ml-auto" : "mr-auto"
-        }`}
-    >
-      <p className="text-black text-sm mt-2">{event.description}</p>
-    </div>
-  </div>
-);
+      className={`tl-dot relative z-10 shrink-0 rounded-full ${styles.dot}`}
+      style={{ width: DOT_SIZE, height: DOT_SIZE }}
+    />
+  );
 
-// Main Timeline Component
+  const halfWidth = `calc(50% - ${DOT_SIZE / 2}px)`;
+
+  return (
+    <div
+      className={`tl-event-mobile relative w-full ${pullUp ? "-mt-14 sm:-mt-16" : ""}`}
+      data-side={isLeft ? "left" : "right"}
+    >
+      <div className="flex items-center">
+        {isLeft ? (
+          <>
+            <div
+              className="flex items-center justify-end"
+              style={{ width: halfWidth }}
+            >
+              {card}
+              {stem}
+            </div>
+            {dot}
+            <div style={{ width: halfWidth }} />
+          </>
+        ) : (
+          <>
+            <div style={{ width: halfWidth }} />
+            {dot}
+            <div
+              className="flex items-center justify-start"
+              style={{ width: halfWidth }}
+            >
+              {stem}
+              {card}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="flex">
+        {isLeft ? (
+          <>
+            <div
+              className="flex items-start justify-end"
+              style={{ width: halfWidth }}
+            >
+              {date}
+              {connectorSpacer}
+            </div>
+            <div style={{ width: DOT_SIZE }} />
+            <div style={{ width: halfWidth }} />
+          </>
+        ) : (
+          <>
+            <div style={{ width: halfWidth }} />
+            <div style={{ width: DOT_SIZE }} />
+            <div
+              className="flex items-start justify-start"
+              style={{ width: halfWidth }}
+            >
+              {connectorSpacer}
+              {date}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export default function Timeline() {
-  const sortedEvents = sortEventsByDate(events);
-  const earliestEvent = sortedEvents[0];
-  const latestEvent = sortedEvents[sortedEvents.length - 1];
+  const { t, locale } = useLocale();
+  const events = t.timeline;
+
+  const earliestEvent = events[0];
+  const latestEvent = events[events.length - 1];
 
   const earliestEventYear = getYearFromDate(earliestEvent.date);
   const latestEventYear = getYearFromDate(latestEvent.date);
 
   const desktopContainerRef = useRef<HTMLDivElement>(null);
-
+  const anim = useTimelineAnimations();
 
   useLayoutEffect(() => {
-    const descriptionElements = desktopContainerRef.current?.querySelectorAll(".description");
-    const directChildren = desktopContainerRef.current?.children;
-    const lineHeight = desktopContainerRef.current?.querySelector(".line")?.offsetHeight;
+    const root = desktopContainerRef.current;
+    if (!root) return;
 
-    let maxHeight = 0;
-    for (const element of descriptionElements ?? []) {
-      const height = (element as HTMLElement).offsetHeight;
-      if (height > maxHeight) {
-        maxHeight = height;
+    const clearLayout = () => {
+      for (const element of root.querySelectorAll(".description")) {
+        if (element instanceof HTMLElement) element.style.minHeight = "";
       }
-    }
-
-    for (const element of descriptionElements ?? []) {
-      (element as HTMLElement).style.minHeight = `${maxHeight}px`;
-    }
-
-    for (const [index, element] of Array.from(directChildren ?? []).entries()) {
-      if (index % 2 === 0) {
-        (element as HTMLElement).style.marginTop = `${maxHeight + lineHeight}px`;
-      } else {
-        (element as HTMLElement).style.marginBottom = `${maxHeight + lineHeight}px`;
+      for (const element of Array.from(root.children)) {
+        if (!(element instanceof HTMLElement)) continue;
+        element.style.marginTop = "";
+        element.style.marginBottom = "";
       }
-    }
+    };
 
+    const applyLayout = () => {
+      if (getComputedStyle(root).display === "none") {
+        clearLayout();
+        return false;
+      }
 
-  }, []);
+      clearLayout();
+
+      const descriptionElements = [
+        ...root.querySelectorAll(".description"),
+      ].filter((el): el is HTMLElement => el instanceof HTMLElement);
+      const lineEl = root.querySelector(".line");
+      const dateEl = root.querySelector(".date");
+      const lineHeight =
+        lineEl instanceof HTMLElement ? lineEl.offsetHeight : 0;
+      const dateHeight =
+        dateEl instanceof HTMLElement ? dateEl.offsetHeight : 0;
+
+      const maxHeight = descriptionElements.reduce(
+        (max, el) => Math.max(max, el.offsetHeight),
+        0,
+      );
+
+      if (maxHeight === 0) return false;
+
+      for (const element of descriptionElements) {
+        element.style.minHeight = `${maxHeight}px`;
+      }
+
+      const offset = maxHeight + lineHeight - dateHeight;
+      for (const [index, element] of Array.from(root.children).entries()) {
+        if (!(element instanceof HTMLElement)) continue;
+        if (index % 2 === 0) element.style.marginTop = `${offset}px`;
+        else element.style.marginBottom = `${offset}px`;
+      }
+      return true;
+    };
+
+    let retryId = 0;
+    const layoutDesktop = () => {
+      cancelAnimationFrame(retryId);
+      if (applyLayout()) return;
+      retryId = requestAnimationFrame(() => {
+        applyLayout();
+      });
+    };
+
+    layoutDesktop();
+
+    const media = window.matchMedia("(min-width: 768px)");
+    media.addEventListener("change", layoutDesktop);
+
+    let resizeTimer: number | undefined;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(layoutDesktop, 150);
+    };
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      cancelAnimationFrame(retryId);
+      media.removeEventListener("change", layoutDesktop);
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(resizeTimer);
+    };
+  }, [locale]);
 
   return (
-    <div className="flex flex-row items-center w-full justify-center max-w-screen-2xl">
-      {/* Start year */}
-      <div className="text-2xl text-[#D9D9D9] font-bold text-center pr-4">
+    <div
+      ref={anim.root}
+      className="flex w-full max-w-screen-2xl flex-col items-center md:flex-row md:justify-center"
+    >
+      <div className={`tl-year-desktop hidden md:block md:pr-4 ${styles.year}`}>
         {earliestEventYear}
       </div>
 
-      {/* Timeline container */}
-      <div className="relative w-full py-16">
-        {/* Main timeline line */}
-
-        <div className="absolute top-1/2 left-0 right-0 h-2 bg-[var(--primary)] hidden md:block">
-        <Image
-          src={Sonic}
-          alt="Sonic"
-          className="absolute -top-12 right-0 w-12 h-auto"
-        />
+      <div className="relative w-full py-4 md:py-16">
+        <div className="absolute top-1/2 right-0 left-0 hidden h-2 -translate-y-1/2 md:block">
+          <div
+            ref={anim.desktopRail}
+            className={`h-full w-full origin-left ${styles.rail}`}
+          />
+          <div
+            ref={anim.desktopSonic}
+            className="absolute bottom-full left-0 z-20"
+          >
+            <Image src={Sonic} alt="Sonic" className="h-auto w-12 max-w-none" />
+          </div>
         </div>
-        <div className="absolute top-0 bottom-0 left-1/2 w-2 bg-[var(--primary)] md:hidden" />
 
-        {/* Desktop timeline (horizontal) */}
-        <div ref={desktopContainerRef} className="hidden md:flex md:flex-row md:justify-between relative">
+        <div
+          ref={(node) => {
+            desktopContainerRef.current = node;
+            anim.desktopEvents.current = node;
+          }}
+          className="relative hidden md:flex md:flex-row md:justify-between"
+        >
           {events.map((event, index) => (
             <DesktopTimelineEvent
               key={index}
               event={event}
-              index={index}
               isEven={index % 2 === 0}
             />
           ))}
         </div>
 
-        {/* Mobile timeline (vertical) */}
-        <div className="flex flex-col md:hidden relative items-center">
-          {events.map((event, index) => (
-            <MobileTimelineEvent
-              key={index}
-              event={event}
-              index={index}
-            />
-          ))}
-        </div>
+        <div
+          ref={anim.mobileEvents}
+          className="relative flex flex-col px-3 md:hidden"
+        >
+          <div className="tl-year-mobile relative z-10 flex justify-center">
+            <span className={styles.year}>{earliestEventYear}</span>
+          </div>
 
+          <div className="relative -mt-1">
+            <div className="pointer-events-none absolute inset-x-0 top-0 bottom-4">
+              <div className="absolute top-0 bottom-0 left-1/2 z-0 w-[3px] -translate-x-1/2 overflow-hidden">
+                <div
+                  ref={anim.mobileRail}
+                  className={`h-full w-full origin-top ${styles.railVertical}`}
+                />
+              </div>
+              <div
+                ref={anim.mobileSonic}
+                className="absolute top-0 left-[calc(50%+4px)] z-20"
+              >
+                <Image
+                  src={Sonic}
+                  alt="Sonic"
+                  className="h-auto w-12 max-w-none rotate-90"
+                />
+              </div>
+            </div>
+
+            {events.map((event, index) => (
+              <MobileTimelineEvent
+                key={index}
+                event={event}
+                isLeft={index % 2 === 0}
+                pullUp={index > 0}
+              />
+            ))}
+
+            <div className="relative z-10 h-14 w-full" aria-hidden />
+          </div>
+
+          <div className="tl-year-mobile relative z-10 flex justify-center">
+            <span className={styles.year}>{latestEventYear}</span>
+          </div>
+        </div>
       </div>
 
-      {/* End year */}
-      <div className="flex justify-between items-center pl-4">
-        <div className="text-2xl text-[#D9D9D9] font-bold text-center">
-          {latestEventYear}
-        </div>
+      <div className={`tl-year-desktop hidden md:block md:pl-4 ${styles.year}`}>
+        {latestEventYear}
       </div>
     </div>
   );
