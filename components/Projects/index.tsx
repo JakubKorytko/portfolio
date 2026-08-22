@@ -7,6 +7,7 @@ import ConsoleComponentButtons from "./ConsoleComponentButtons";
 import ConsoleComponentHeaderLinks from "./ConsoleComponentHeaderLinks";
 import type { ConsoleData, SectionsObject } from "./ConsoleComponent.type";
 import styles from "./ConsoleComponent.module.scss";
+import { useProjectTransition } from "./useProjectTransition";
 import { useLocale } from "@/i18n/LocaleProvider";
 
 export default function Projects() {
@@ -58,9 +59,9 @@ export default function Projects() {
   }, []);
 
   const isMobile = consoleData.size.width > 0 && consoleData.size.width < 700;
+  const { previewRef, displayedId } = useProjectTransition(consoleData.activeId);
   const active =
-    projects.find((project) => project.id === consoleData.activeId) ??
-    projects[0];
+    projects.find((project) => project.id === displayedId) ?? projects[0];
 
   const toggleMenu = () =>
     setConsoleData(({ headerVisible, ...rest }) => ({
@@ -125,7 +126,7 @@ export default function Projects() {
           </header>
 
           <div className={styles["console-content"]}>
-            <div className={styles["project-preview"]}>
+            <div ref={previewRef} className={styles["project-preview"]}>
               <Image
                 src={active.image}
                 alt={`${active.name} preview`}
