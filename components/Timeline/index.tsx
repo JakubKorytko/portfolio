@@ -227,11 +227,8 @@ export default function Timeline() {
   const { t, locale } = useLocale();
   const events = t.timeline;
 
-  const earliestEvent = events[0];
-  const latestEvent = events[events.length - 1];
-
-  const earliestEventYear = getYearFromDate(earliestEvent.date);
-  const latestEventYear = getYearFromDate(latestEvent.date);
+  const earliestEventYear = getYearFromDate(events[0].date);
+  const endYear = String(new Date().getFullYear());
 
   const desktopContainerRef = useRef<HTMLDivElement>(null);
   const anim = useTimelineAnimations();
@@ -398,13 +395,13 @@ export default function Timeline() {
           </div>
 
           <div className="tl-year-mobile relative z-10 flex justify-center">
-            <span className={styles.year}>{latestEventYear}</span>
+            <span className={styles.year}>{endYear}</span>
           </div>
         </div>
       </div>
 
       <div className={`tl-year-desktop hidden md:block md:pl-4 ${styles.year}`}>
-        {latestEventYear}
+        {endYear}
       </div>
     </div>
   );
