@@ -34,15 +34,7 @@ const data = {
   },
   firstJobDate: new Date("2024-03-01"),
   firstDevJobDate: new Date("2025-02-01"),
-  adoptedCats: 5,
-  stats: {
-    headers: {
-      mergedPRs: "Open Source PR's merged",
-      totalCommits: "Commits pushed",
-      commercialExperience: "Commercial experience",
-      adoptedCats: "Adopted cats",
-    },
-  },
+  caffeineUnitsPerDevDay: 2,
   baseIconSize: 25,
   baseMobileIconSize: 40,
 };

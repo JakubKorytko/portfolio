@@ -26,7 +26,7 @@ export type Messages = {
     mergedPRs: string;
     totalCommits: string;
     commercialExperience: string;
-    adoptedCats: string;
+    caffeineUnitsConsumed: string;
     daysInIndustry: string;
     daysAsDeveloper: string;
     daysNonDev: string;
@@ -50,7 +50,7 @@ export const messages: Record<Locale, Messages> = {
       mergedPRs: "Open Source PR's merged",
       totalCommits: "Commits pushed",
       commercialExperience: "Commercial experience",
-      adoptedCats: "Adopted cats",
+      caffeineUnitsConsumed: "Caffeine units consumed",
       daysInIndustry: "days in the industry",
       daysAsDeveloper: "days as a developer",
       daysNonDev: "days in non-dev IT roles",
@@ -174,7 +174,7 @@ export const messages: Record<Locale, Messages> = {
       mergedPRs: "Zmergowane PR-y Open Source",
       totalCommits: "Wypchnięte commity",
       commercialExperience: "Doświadczenie komercyjne",
-      adoptedCats: "Adoptowane koty",
+      caffeineUnitsConsumed: "Spożyte jednostki kofeiny",
       daysInIndustry: "dni w branży",
       daysAsDeveloper: "dni jako developer",
       daysNonDev: "dni w rolach IT poza developmentem",

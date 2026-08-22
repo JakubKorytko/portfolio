@@ -27,6 +27,7 @@ export default function Stats({
   );
 
   const nonDevDays = totalDays - devDays;
+  const caffeineUnits = devDays * appData.caffeineUnitsPerDevDay;
 
   return (
     <div
@@ -79,9 +80,9 @@ export default function Stats({
       </div>
       <div className="flex flex-col gap-4">
         <span className="border-b-1 border-white pb-3 text-white">
-          {t.stats.adoptedCats}
+          {t.stats.caffeineUnitsConsumed}
         </span>
-        <span className="counter text-2xl" data-value={appData.adoptedCats}>
+        <span className="counter text-2xl" data-value={caffeineUnits}>
           0
         </span>
       </div>
