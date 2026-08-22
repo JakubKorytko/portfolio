@@ -29,6 +29,8 @@ export default function useTimelineAnimations() {
 
       let active: gsap.core.Timeline | null = null;
       let trigger: ScrollTrigger | null = null;
+      let resizeObserver: ResizeObserver | null = null;
+      let setupFrame = 0;
 
       const buildDesktop = () => {
         const rail = desktopRail.current;
@@ -232,6 +234,9 @@ export default function useTimelineAnimations() {
       };
 
       const setup = () => {
+        const inView = trigger?.isActive ?? false;
+        const savedProgress = inView ? (active?.progress() ?? 0) : 0;
+
         trigger?.kill();
         active?.kill();
         active = isDesktop() ? buildDesktop() : buildMobile();
@@ -245,25 +250,56 @@ export default function useTimelineAnimations() {
           onLeave: () => active?.pause(0),
           onLeaveBack: () => active?.pause(0),
         });
+
+        if (savedProgress > 0) {
+          active.progress(savedProgress);
+          if (savedProgress < 1) {
+            active.play();
+          }
+        }
       };
 
-      const bootId = requestAnimationFrame(() => {
-        setup();
-        ScrollTrigger.refresh();
-      });
-
-      const media = window.matchMedia("(min-width: 768px)");
-      const onBreakpoint = () => {
-        requestAnimationFrame(() => {
+      const scheduleSetup = () => {
+        cancelAnimationFrame(setupFrame);
+        setupFrame = requestAnimationFrame(() => {
           setup();
           ScrollTrigger.refresh();
         });
+      };
+
+      const observeLayout = () => {
+        resizeObserver?.disconnect();
+        resizeObserver = null;
+
+        const target = isDesktop()
+          ? desktopEvents.current
+          : mobileEvents.current;
+        if (!target) return;
+
+        resizeObserver = new ResizeObserver(scheduleSetup);
+        resizeObserver.observe(target);
+      };
+
+      const runSetup = () => {
+        setup();
+        observeLayout();
+        ScrollTrigger.refresh();
+      };
+
+      const bootId = requestAnimationFrame(runSetup);
+
+      const media = window.matchMedia("(min-width: 768px)");
+      const onBreakpoint = () => {
+        scheduleSetup();
+        requestAnimationFrame(observeLayout);
       };
       media.addEventListener("change", onBreakpoint);
 
       return () => {
         cancelAnimationFrame(bootId);
+        cancelAnimationFrame(setupFrame);
         media.removeEventListener("change", onBreakpoint);
+        resizeObserver?.disconnect();
         trigger?.kill();
         active?.kill();
       };
