@@ -6,10 +6,13 @@ validate_port "$1" || exit 1
 docker build \
   --build-arg PORT="$1" \
   --build-arg NODE_ENV=production \
-  -t portfolio .
+  -t portfolio . || exit 1
+
+# A stopped container keeps its name, so remove it before starting a new one.
+docker rm -f portfolio >/dev/null 2>&1
 
 docker run \
-  --rm \
+  --restart unless-stopped \
   --name portfolio \
   --cap-drop ALL \
   --security-opt no-new-privileges \
